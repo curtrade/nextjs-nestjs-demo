@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { Product } from '@prisma/client';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
@@ -36,7 +37,7 @@ export async function seedCatalog(app: INestApplication<App>) {
   const other = await prisma.category.create({
     data: { name: 'Мыши', slug: 'mice' },
   });
-  const products = [];
+  const products: Product[] = [];
   for (const n of [1, 2, 3]) {
     products.push(
       await prisma.product.create({
