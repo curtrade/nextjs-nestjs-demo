@@ -12,7 +12,7 @@ import { CurrentUser } from './current-user.decorator';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
-import { AuthResponse, AuthUser } from './types';
+import type { AuthResponse, AuthUser } from './types';
 
 @Controller('auth')
 export class AuthController {
