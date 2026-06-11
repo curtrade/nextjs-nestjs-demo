@@ -2738,7 +2738,7 @@ CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
 
 - [ ] **Step 3: Создать `docker-compose.yml` (dev) в корне**
 
-Анонимный volume `/app/node_modules` защищает зависимости контейнера от bind mount; файл SQLite живёт в `./api/prisma/dev.db` на хосте через bind mount.
+Анонимные volumes `/app/node_modules` и `/app/dist` защищают зависимости и артефакты сборки контейнера от bind mount (иначе контейнер, работающий под root, оставит на хосте root-овый `dist/`); файл SQLite живёт в `./api/prisma/dev.db` на хосте через bind mount.
 
 ```yaml
 services:
@@ -2751,6 +2751,7 @@ services:
     volumes:
       - ./api:/app
       - /app/node_modules
+      - /app/dist
     environment:
       - PORT=3001
       - DATABASE_URL=file:./dev.db
