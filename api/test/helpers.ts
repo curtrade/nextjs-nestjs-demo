@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -52,4 +53,20 @@ export async function seedCatalog(app: INestApplication<App>) {
     );
   }
   return { category, other, products };
+}
+
+export interface TestAuthSession {
+  accessToken: string;
+  user: { id: string; email: string; name: string };
+}
+
+export async function registerUser(
+  app: INestApplication<App>,
+  email = 'user@test.dev',
+): Promise<TestAuthSession> {
+  const res = await request(app.getHttpServer())
+    .post('/auth/register')
+    .send({ email, password: 'Password123', name: 'Тест' })
+    .expect(201);
+  return res.body as TestAuthSession;
 }
