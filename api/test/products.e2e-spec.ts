@@ -85,4 +85,25 @@ describe('Products (e2e)', () => {
       await request(app.getHttpServer()).get('/products?sort=hack').expect(400);
     });
   });
+
+  describe('GET /products/:slug', () => {
+    it('возвращает товар с категорией и рейтингом', async () => {
+      await seedCatalog(app);
+      const res = await request(app.getHttpServer())
+        .get('/products/laptop-1')
+        .expect(200);
+      const body = res.body as {
+        title: string;
+        category: { slug: string };
+        rating: { average: number; count: number };
+      };
+      expect(body.title).toBe('Ноутбук 1');
+      expect(body.category.slug).toBe('laptops');
+      expect(body.rating).toEqual({ average: 0, count: 0 });
+    });
+
+    it('404 для несуществующего slug', async () => {
+      await request(app.getHttpServer()).get('/products/nope').expect(404);
+    });
+  });
 });

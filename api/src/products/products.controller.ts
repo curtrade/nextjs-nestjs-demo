@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ListProductsDto } from './dto/list-products.dto';
 import { ProductsService } from './products.service';
 
@@ -9,5 +9,10 @@ export class ProductsController {
   @Get()
   findMany(@Query() query: ListProductsDto) {
     return this.productsService.findMany(query);
+  }
+
+  @Get(':slug')
+  findBySlug(@Param('slug') slug: string) {
+    return this.productsService.findBySlug(slug);
   }
 }

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ListProductsDto, ProductSort } from './dto/list-products.dto';
@@ -43,6 +43,25 @@ export class ProductsService {
       page: query.page,
       limit: query.limit,
       pages: Math.ceil(total / query.limit),
+    };
+  }
+
+  async findBySlug(slug: string) {
+    const product = await this.prisma.product.findUnique({
+      where: { slug },
+      include: { category: true },
+    });
+    if (!product) {
+      throw new NotFoundException('Товар не найден');
+    }
+    const agg = await this.prisma.review.aggregate({
+      where: { productId: product.id },
+      _avg: { rating: true },
+      _count: true,
+    });
+    return {
+      ...product,
+      rating: { average: agg._avg.rating ?? 0, count: agg._count },
     };
   }
 }
