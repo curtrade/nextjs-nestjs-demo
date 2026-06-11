@@ -1,8 +1,13 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { AppConfiguration } from './app.configuration';
+import { setupApp } from './setup-app';
 
-async function bootstrap() {
+async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+  setupApp(app);
+  const config = app.get(AppConfiguration);
+  app.enableCors({ origin: config.corsOrigin, credentials: true });
+  await app.listen(config.port);
 }
-bootstrap();
+void bootstrap();

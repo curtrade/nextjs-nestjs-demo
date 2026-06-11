@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
+import { ConfigifyModule } from '@itgorillaz/configify';
 
 @Module({
-  imports: [],
+  imports: [ConfigifyModule.forRootAsync()],
   controllers: [],
   providers: [],
 })
