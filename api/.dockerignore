@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+*.log
+.env
+prisma/*.db
+prisma/*.db-journal
+Dockerfile
+.dockerignore
