@@ -14,11 +14,16 @@ describe('formatPrice', () => {
     expect(result).toContain('₽');
   });
 
-  it('округляет до целых рублей без копеек', () => {
-    const result = normalize(formatPrice(129_950));
-    // 129 950 копеек = 1 299,50 ₽ → округление до 1 300 ₽
-    expect(result).toContain('1 300');
+  it('круглая цена показывается без копеек', () => {
+    const result = normalize(formatPrice(129_900));
+    expect(result).toContain('1 299');
     expect(result).not.toContain(',');
+  });
+
+  it('некруглая цена показывает копейки, а не молча округляется', () => {
+    const result = normalize(formatPrice(129_950));
+    // 129 950 копеек = 1 299,50 ₽ — округление исказило бы сумму
+    expect(result).toContain('1 299,50');
   });
 
   it('форматирует ноль', () => {
