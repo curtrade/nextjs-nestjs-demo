@@ -1,6 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import {
+  ReviewsList,
+  ReviewsSkeleton,
+} from '@/components/reviews/reviews-list';
 import { ApiError } from '@/lib/api/client';
 import { getProduct, getProducts } from '@/lib/api/products';
 import type { ProductDetail } from '@/lib/api/types';
@@ -98,6 +103,15 @@ export default async function ProductPage({
           </button>
         </div>
       </div>
+
+      <section className="mt-14">
+        <h2 className="mb-6 text-2xl font-bold tracking-tight">Отзывы</h2>
+        {/* API отдаёт отзывы с задержкой ~800 мс. Suspense позволяет
+            отправить страницу сразу, а отзывы достримить позже. */}
+        <Suspense fallback={<ReviewsSkeleton />}>
+          <ReviewsList slug={slug} />
+        </Suspense>
+      </section>
     </article>
   );
 }
