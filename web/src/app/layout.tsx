@@ -21,8 +21,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
+  modal,
 }: Readonly<{
   children: React.ReactNode;
+  modal: React.ReactNode; // parallel-слот @modal (глава 11)
 }>) {
   return (
     <html lang="ru" className={`${inter.variable} h-full antialiased`}>
@@ -35,6 +37,10 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          {/* Слот рендерится ПАРАЛЛЕЛЬНО children: на обычных страницах
+              здесь null (default.tsx), при перехвате — модалка. Внутри
+              CartProvider, т.к. в QuickView есть AddToCartButton. */}
+          {modal}
         </CartProvider>
       </body>
     </html>
