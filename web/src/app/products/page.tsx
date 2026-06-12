@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getCategories } from '@/lib/api/categories';
 import { getProducts, type ProductsQuery } from '@/lib/api/products';
+import { parsePage } from '@/lib/parse-page';
 import { Filters } from '@/components/catalog/filters';
 import { Pagination } from '@/components/catalog/pagination';
 import { SearchInput } from '@/components/catalog/search-input';
@@ -30,7 +31,7 @@ export default async function ProductsPage({
   const sort = SORTS.includes(params.sort as (typeof SORTS)[number])
     ? (params.sort as ProductsQuery['sort'])
     : undefined;
-  const page = Math.max(1, Number(params.page) || 1);
+  const page = parsePage(params.page);
 
   const [data, categories] = await Promise.all([
     getProducts({
