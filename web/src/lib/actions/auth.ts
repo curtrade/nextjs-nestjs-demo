@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { apiFetch, ApiError } from '@/lib/api/client';
+import { safeFrom } from '@/lib/safe-from';
 import type { AuthResponse } from '@/lib/api/types';
 
 export interface AuthFormState {
@@ -15,13 +16,6 @@ const TOKEN_COOKIE = {
   path: '/',
   maxAge: 60 * 60 * 24 * 7,
 };
-
-// Открытый редирект — классическая дыра: «from» из URL пускаем
-// только на собственные внутренние пути.
-function safeFrom(value: FormDataEntryValue | null): string | null {
-  if (typeof value !== 'string') return null;
-  return value.startsWith('/') && !value.startsWith('//') ? value : null;
-}
 
 export async function login(
   _prev: AuthFormState,
