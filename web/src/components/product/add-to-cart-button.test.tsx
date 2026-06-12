@@ -29,7 +29,7 @@ describe('AddToCartButton', () => {
   });
 
   it('вызывает action с productId и выбранным количеством', async () => {
-    vi.mocked(addToCart).mockResolvedValue(cart);
+    vi.mocked(addToCart).mockResolvedValue({ cart });
     const user = userEvent.setup();
     render(<AddToCartButton productId="p-1" />);
 
@@ -45,7 +45,7 @@ describe('AddToCartButton', () => {
   });
 
   it('после успеха обновляет бейдж из ответа action', async () => {
-    vi.mocked(addToCart).mockResolvedValue(cart);
+    vi.mocked(addToCart).mockResolvedValue({ cart });
     const user = userEvent.setup();
     render(<AddToCartButton productId="p-1" />);
 
@@ -65,8 +65,8 @@ describe('AddToCartButton', () => {
     expect(screen.getByText('1')).toBeInTheDocument();
   });
 
-  it('показывает ошибку, если action упал', async () => {
-    vi.mocked(addToCart).mockRejectedValue(new Error('Недостаточно товара'));
+  it('показывает сообщение API из результата { error }', async () => {
+    vi.mocked(addToCart).mockResolvedValue({ error: 'Недостаточно товара' });
     const user = userEvent.setup();
     render(<AddToCartButton productId="p-1" />);
 
@@ -74,6 +74,19 @@ describe('AddToCartButton', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Недостаточно товара',
+    );
+    expect(setCount).not.toHaveBeenCalled();
+  });
+
+  it('показывает запасной текст, если action упал', async () => {
+    vi.mocked(addToCart).mockRejectedValue(new Error('boom'));
+    const user = userEvent.setup();
+    render(<AddToCartButton productId="p-1" />);
+
+    await user.click(screen.getByRole('button', { name: 'В корзину' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Не удалось добавить в корзину',
     );
     expect(setCount).not.toHaveBeenCalled();
   });

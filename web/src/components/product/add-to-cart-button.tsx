@@ -20,14 +20,18 @@ export function AddToCartButton({ productId }: { productId: string }) {
     setError(null);
     startTransition(async () => {
       try {
-        const cart = await addToCart(productId, quantity);
+        const result = await addToCart(productId, quantity);
+        if ('error' in result) {
+          setError(result.error);
+          return;
+        }
         // Обновляем бейдж из ответа action — без повторного fetch.
-        setCount(cart.totalQuantity);
+        setCount(result.cart.totalQuantity);
         setAdded(true);
-      } catch (e) {
-        setError(
-          e instanceof Error ? e.message : 'Не удалось добавить в корзину',
-        );
+      } catch {
+        // Сюда попадает только сбой самого вызова action (сеть, сервер):
+        // его сообщение в production замаскировано и бесполезно.
+        setError('Не удалось добавить в корзину');
       }
     });
   }

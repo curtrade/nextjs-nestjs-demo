@@ -43,10 +43,10 @@ describe('CartItems (optimistic)', () => {
 
   it('показывает новое количество мгновенно, не дожидаясь сервера', async () => {
     // Управляемый промис: «сервер думает», пока мы не разрешим его сами.
-    let finishServer!: (value: Cart) => void;
+    let finishServer!: (value: { cart: Cart }) => void;
     vi.mocked(updateCartItem).mockImplementation(
       () =>
-        new Promise<Cart>((resolve) => {
+        new Promise<{ cart: Cart }>((resolve) => {
           finishServer = resolve;
         }),
     );
@@ -65,18 +65,20 @@ describe('CartItems (optimistic)', () => {
     // Завершаем «серверный» запрос, чтобы висящий transition
     // не утёк в следующие тесты.
     finishServer({
-      ...cart,
-      items: [{ ...cart.items[0], quantity: 2 }],
-      totalQuantity: 2,
-      totalPrice: 17_980_000,
+      cart: {
+        ...cart,
+        items: [{ ...cart.items[0], quantity: 2 }],
+        totalQuantity: 2,
+        totalPrice: 17_980_000,
+      },
     });
     await waitFor(() => expect(setCount).toHaveBeenCalledWith(2));
   });
 
-  it('откатывает количество и показывает ошибку, если action упал', async () => {
-    vi.mocked(updateCartItem).mockRejectedValue(
-      new Error('Недостаточно товара на складе'),
-    );
+  it('откатывает количество и показывает ошибку из результата { error }', async () => {
+    vi.mocked(updateCartItem).mockResolvedValue({
+      error: 'Недостаточно товара на складе',
+    });
     const user = userEvent.setup();
     render(<CartItems initialCart={cart} />);
 
@@ -94,10 +96,7 @@ describe('CartItems (optimistic)', () => {
 
   it('удаление позиции опустошает корзину и обновляет бейдж из ответа', async () => {
     vi.mocked(removeCartItem).mockResolvedValue({
-      id: 'cart1',
-      items: [],
-      totalQuantity: 0,
-      totalPrice: 0,
+      cart: { id: 'cart1', items: [], totalQuantity: 0, totalPrice: 0 },
     });
     const user = userEvent.setup();
     render(<CartItems initialCart={cart} />);

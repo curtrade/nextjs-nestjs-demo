@@ -3,7 +3,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useOptimistic, useState, useTransition } from 'react';
-import { removeCartItem, updateCartItem } from '@/lib/actions/cart';
+import {
+  removeCartItem,
+  updateCartItem,
+  type CartActionResult,
+} from '@/lib/actions/cart';
 import type { Cart, CartItem } from '@/lib/api/types';
 import { useCart } from '@/lib/cart-context';
 import { CheckoutButton } from '@/components/cart/checkout-button';
@@ -40,23 +44,30 @@ export function CartItems({ initialCart }: { initialCart: Cart }) {
   const [isPending, startTransition] = useTransition();
   const { setCount } = useCart();
 
-  function mutate(optimistic: OptimisticAction, action: () => Promise<Cart>) {
+  function mutate(
+    optimistic: OptimisticAction,
+    action: () => Promise<CartActionResult>,
+  ) {
     setError(null);
     startTransition(async () => {
       // 1. Мгновенно показываем ожидаемый результат…
       dispatchOptimistic(optimistic);
       try {
         // 2. …и просим сервер сделать по-настоящему.
-        const next = await action();
-        // 3. Успех: фиксируем серверную истину как базовое состояние.
-        setCart(next);
-        setCount(next.totalQuantity);
-      } catch (e) {
-        // 4. Ошибка: setCart не вызван — по завершении transition
-        //    React сам откатит optimistic-состояние к cart.items.
-        setError(
-          e instanceof Error ? e.message : 'Не удалось обновить корзину',
-        );
+        const result = await action();
+        // 3. Ошибка приходит результатом (throw в production маскируется):
+        //    setCart не вызван — по завершении transition React сам
+        //    откатит optimistic-состояние к cart.items.
+        if ('error' in result) {
+          setError(result.error);
+          return;
+        }
+        // 4. Успех: фиксируем серверную истину как базовое состояние.
+        setCart(result.cart);
+        setCount(result.cart.totalQuantity);
+      } catch {
+        // Сбой самого вызова action (сеть, сервер).
+        setError('Не удалось обновить корзину');
       }
     });
   }
