@@ -6,7 +6,9 @@ import { CartBadge } from './cart-badge';
 // Header читает cookies (через getCurrentUser) и живёт в корневом layout —
 // поэтому ВСЁ приложение рендерится динамически. Осознанная цена, см. главу 10.
 export async function Header() {
-  const user = await getCurrentUser();
+  // Если API недоступен, шапка деградирует до «гостя», а не роняет
+  // весь layout (упавший layout утянул бы приложение в global-error).
+  const user = await getCurrentUser().catch(() => null);
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur">
