@@ -7,6 +7,9 @@ import type { NextConfig } from 'next';
 setDefaultResultOrder('ipv4first');
 
 const nextConfig: NextConfig = {
+  // Самодостаточная prod-сборка: .next/standalone содержит server.js
+  // и минимум node_modules — то, что поедет в Docker-образ (глава 17).
+  output: 'standalone',
   // В дереве каталогов есть и другие package-lock.json —
   // явно указываем Turbopack, что корень проекта здесь.
   turbopack: {
