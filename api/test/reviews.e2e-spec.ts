@@ -57,6 +57,9 @@ describe('Reviews (e2e)', () => {
       .send({ rating: 5, text: 'Отличный ноутбук' })
       .expect(201);
     expect((created.body as ReviewBody).rating).toBe(5);
+    // Ответ POST обязан совпадать по форме со списком (тип Review
+    // с автором) — клиенту незачем делать повторный GET ради имени.
+    expect((created.body as ReviewBody).user?.name).toBe('Тест');
 
     const list = await request(app.getHttpServer())
       .get('/products/laptop-1/reviews')

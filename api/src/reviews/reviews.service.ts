@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Product, Review } from '@prisma/client';
+import { Product } from '@prisma/client';
 import { AppConfiguration } from '../app.configuration';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateReviewDto } from './dto/create-review.dto';
@@ -22,14 +22,13 @@ export class ReviewsService {
     });
   }
 
-  async create(
-    slug: string,
-    userId: string,
-    dto: CreateReviewDto,
-  ): Promise<Review> {
+  async create(slug: string, userId: string, dto: CreateReviewDto) {
     const product = await this.ensureProduct(slug);
+    // Та же форма ответа, что у findByProductSlug: тип Review с автором —
+    // клиенту не нужен повторный GET ради имени.
     return this.prisma.review.create({
       data: { ...dto, productId: product.id, userId },
+      include: { user: { select: { id: true, name: true } } },
     });
   }
 
