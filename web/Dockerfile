@@ -14,10 +14,14 @@ CMD ["npm", "run", "dev"]
 
 # --- build: production-сборка ---
 # NEXT_BUILD_SKIP_SSG: на момент docker build API-сервис ещё не запущен,
-# поэтому generateStaticParams возвращает [] — страницы товаров
+# поэтому экспорт generateStaticParams убирается — страницы товаров
 # отрендерятся по требованию (trade-off разобран в главе 17).
+# SITE_URL нужен уже на сборке: robots.txt и sitemap.xml — статические
+# маршруты, их базовый адрес запекается в build-time.
 FROM node:22-alpine AS build
 WORKDIR /app
+ARG SITE_URL=http://localhost:3000
+ENV SITE_URL=$SITE_URL
 ENV NEXT_BUILD_SKIP_SSG=1
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
@@ -27,6 +31,10 @@ RUN npm run build
 # --- production: standalone-артефакт, non-root ---
 FROM node:22-alpine AS production
 WORKDIR /app
+ARG SITE_URL=http://localhost:3000
+# metadataBase (OG/canonical) читает SITE_URL в рантайме —
+# дублируем его и в финальный образ.
+ENV SITE_URL=$SITE_URL
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001
