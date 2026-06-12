@@ -11,6 +11,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  // База для относительных URL в og:image, canonical и т.п.
+  metadataBase: new URL(process.env.SITE_URL ?? 'http://localhost:3000'),
   title: {
     template: '%s — TechShop',
     default: 'TechShop',

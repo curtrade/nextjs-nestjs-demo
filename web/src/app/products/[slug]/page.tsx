@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -18,6 +19,33 @@ import { RatingStars } from '@/components/product/rating-stars';
 // Сегменты, не попавшие в generateStaticParams,
 // рендерятся по требованию (и кэшируются), а не дают 404.
 export const dynamicParams = true;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  try {
+    // Тот же запрос, что и в компоненте страницы: request memoization
+    // склеит их в один реальный вызов API (глава 05).
+    const product = await getProduct(slug);
+    return {
+      title: product.title,
+      description: product.description,
+      openGraph: {
+        title: product.title,
+        description: product.description,
+      },
+    };
+  } catch (e) {
+    // Метаданные не должны ронять страницу: 404 обработает сам page.
+    if (e instanceof ApiError && e.status === 404) {
+      return { title: 'Товар не найден' };
+    }
+    throw e;
+  }
+}
 
 export async function generateStaticParams() {
   // На сборке узнаём у API список товаров и пререндерим их страницы.
