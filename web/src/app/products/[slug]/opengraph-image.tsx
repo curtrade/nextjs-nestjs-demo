@@ -1,25 +1,24 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
+import { notFound } from 'next/navigation';
+import { ApiError } from '@/lib/api/client';
 import { getProduct } from '@/lib/api/products';
 import { formatPrice } from '@/lib/format';
+import type { ProductDetail } from '@/lib/api/types';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const alt = 'Карточка товара TechShop';
 
 // Satori (движок next/og) не использует системные шрифты и не умеет woff2.
-// Официальный приём: попросить у Google Fonts субсет TTF ровно под наш текст
-// (параметр text=) — файл выходит крошечным и содержит и кириллицу, и ₽.
-async function loadGoogleFont(text: string): Promise<ArrayBuffer> {
-  const url = `https://fonts.googleapis.com/css2?family=Inter:wght@700&text=${encodeURIComponent(text)}`;
-  const css = await (await fetch(url)).text();
-  const resource = css.match(
-    /src: url\((.+?)\) format\('(opentype|truetype)'\)/,
-  );
-  if (resource) {
-    const response = await fetch(resource[1]);
-    if (response.ok) return response.arrayBuffer();
-  }
-  throw new Error('Не удалось загрузить шрифт для OG-изображения');
+// Шрифт лежит в репозитории (web/assets, субсет Inter Bold: латиница,
+// кириллица, ₽). Рантайм-запрос в Google Fonts делал бы каждую OG-картинку
+// заложником чужого сервиса: в изолированной сети (Docker) все они
+// отвечали бы 500. Литеральный путь от process.cwd() важен — по нему
+// file tracing включает файл в standalone-сборку.
+function loadFont(): Promise<Buffer> {
+  return readFile(join(process.cwd(), 'assets/inter-bold.ttf'));
 }
 
 export default async function OpengraphImage({
@@ -28,9 +27,17 @@ export default async function OpengraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await getProduct(slug);
+
+  let product: ProductDetail;
+  try {
+    product = await getProduct(slug);
+  } catch (e) {
+    // Соцсети дёргают OG-картинку и по битым ссылкам: 404 честнее 500.
+    if (e instanceof ApiError && e.status === 404) notFound();
+    throw e;
+  }
+
   const price = formatPrice(product.price);
-  const text = `TechShop${product.title}${price}`;
 
   return new ImageResponse(
     <div
@@ -69,7 +76,7 @@ export default async function OpengraphImage({
       fonts: [
         {
           name: 'Inter',
-          data: await loadGoogleFont(text),
+          data: await loadFont(),
           weight: 700,
           style: 'normal',
         },
