@@ -52,7 +52,7 @@ export function CartItems({ initialCart }: { initialCart: Cart }) {
         setCart(next);
         setCount(next.totalQuantity);
       } catch (e) {
-        // 4. Ошибка: setCart не вызван — после завершения transition
+        // 4. Ошибка: setCart не вызван — по завершении transition
         //    React сам откатит optimistic-состояние к cart.items.
         setError(
           e instanceof Error ? e.message : 'Не удалось обновить корзину',
