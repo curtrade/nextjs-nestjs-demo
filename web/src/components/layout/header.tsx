@@ -1,10 +1,5 @@
 import Link from 'next/link';
-
-const NAV_LINKS = [
-  { href: '/products', label: 'Каталог' },
-  { href: '/cart', label: 'Корзина' },
-  { href: '/login', label: 'Войти' },
-];
+import { CartBadge } from './cart-badge';
 
 export function Header() {
   return (
@@ -14,15 +9,22 @@ export function Header() {
           Tech<span className="text-teal-600">Shop</span>
         </Link>
         <nav className="flex items-center gap-6 text-sm font-medium text-zinc-600">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="transition-colors hover:text-zinc-900"
-            >
-              {link.label}
-            </Link>
-          ))}
+          <Link
+            href="/products"
+            className="transition-colors hover:text-zinc-900"
+          >
+            Каталог
+          </Link>
+          <Link
+            href="/cart"
+            className="relative transition-colors hover:text-zinc-900"
+          >
+            Корзина
+            <CartBadge />
+          </Link>
+          <Link href="/login" className="transition-colors hover:text-zinc-900">
+            Войти
+          </Link>
         </nav>
       </div>
     </header>
