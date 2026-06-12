@@ -6,6 +6,16 @@ import prettier from 'eslint-config-prettier/flat';
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    rules: {
+      // Конвенция проекта: неиспользуемые параметры с префиксом «_»
+      // допустимы (сигнатуры server actions под useActionState).
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+    },
+  },
   // Отключает стилистические правила, конфликтующие с Prettier.
   // Должен подключаться последним.
   prettier,
