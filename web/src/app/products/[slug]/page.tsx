@@ -9,6 +9,7 @@ import {
 import { ApiError } from '@/lib/api/client';
 import { getProduct, getProducts } from '@/lib/api/products';
 import type { ProductDetail } from '@/lib/api/types';
+import { AddToCartButton } from '@/components/product/add-to-cart-button';
 import { Price } from '@/components/product/price';
 import { RatingStars } from '@/components/product/rating-stars';
 
@@ -92,15 +93,7 @@ export default async function ProductPage({
           <p className="mt-6 max-w-prose leading-relaxed text-zinc-700">
             {product.description}
           </p>
-          {/* Заглушка: настоящая кнопка с server action появится в главе 08 */}
-          <button
-            type="button"
-            disabled
-            className="mt-8 cursor-not-allowed rounded-full bg-zinc-300 px-8 py-3 font-medium text-white"
-            title="Корзина появится в главе 08"
-          >
-            В корзину
-          </button>
+          <AddToCartButton productId={product.id} />
         </div>
       </div>
 
