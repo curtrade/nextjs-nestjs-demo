@@ -47,11 +47,20 @@ export async function generateMetadata({
   }
 }
 
-export async function generateStaticParams() {
+async function loadStaticParams() {
   // На сборке узнаём у API список товаров и пререндерим их страницы.
   const { items } = await getProducts({ limit: 48 });
   return items.map((product) => ({ slug: product.slug }));
 }
+
+// В Docker-сборке API недоступен (образ строится до запуска сервисов),
+// поэтому экспорт generateStaticParams убирается целиком — маршрут
+// рендерится по требованию (ƒ). Вернуть [] нельзя: Next пометил бы
+// маршрут как SSG без путей и в рантайме упал бы на cookies()
+// с ошибкой «static to dynamic at runtime» (глава 17).
+export const generateStaticParams = process.env.NEXT_BUILD_SKIP_SSG
+  ? undefined
+  : loadStaticParams;
 
 export default async function ProductPage({
   params,

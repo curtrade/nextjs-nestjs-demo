@@ -64,7 +64,7 @@
     "typescript-eslint": "^8.20.0"
   },
   "prisma": {
-    "seed": "ts-node prisma/seed.ts"
+    "seed": "node --experimental-strip-types prisma/seed.ts"
   },
   "jest": {
     "moduleFileExtensions": [

@@ -16,3 +16,30 @@ services:
       - CORS_ORIGIN=http://localhost:3000
       - REVIEWS_DELAY_MS=800
     command: sh -c "npx prisma migrate deploy && npm run start:dev"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  web:
+    build:
+      context: ./web
+      target: dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./web:/app
+      # Анонимные volumes: node_modules и .next живут в контейнере,
+      # bind mount исходников их не затирает (и на хосте не появляются
+      # root-артефакты — урок из докеризации API).
+      - /app/node_modules
+      - /app/.next
+    environment:
+      # Внутри compose-сети Next ходит к API по имени сервиса,
+      # браузер же видит только localhost:3000 (схема — в главе 17).
+      - API_URL=http://api:3001
+    depends_on:
+      api:
+        condition: service_healthy

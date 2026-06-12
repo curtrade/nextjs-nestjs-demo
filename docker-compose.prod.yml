@@ -15,5 +15,20 @@ services:
       - api-data:/data
     restart: always
 
+  web:
+    build:
+      context: ./web
+      target: production
+    ports:
+      - "3000:3000"
+    environment:
+      - API_URL=http://api:3001
+    depends_on:
+      # У prod-образа API есть HEALTHCHECK (Dockerfile):
+      # web стартует только после готовности API.
+      api:
+        condition: service_healthy
+    restart: always
+
 volumes:
   api-data:
