@@ -2,8 +2,11 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -16,7 +19,16 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [count, setCount] = useState(0);
+  const [count, setCountState] = useState(0);
+  // Гонка: пока медленный mount-fetch «думает», пользователь мог успеть
+  // добавить товар — запоздавший ответ не должен перетереть свежее
+  // значение из action. Флаг в ref: его изменение не требует ререндера.
+  const hasFreshValue = useRef(false);
+
+  const setCount = useCallback((value: number) => {
+    hasFreshValue.current = true;
+    setCountState(value);
+  }, []);
 
   // При первой загрузке узнаём количество у BFF-эндпоинта /api/cart.
   // Дальше значение обновляют server actions через setCount (глава 08).
@@ -25,7 +37,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     fetch('/api/cart')
       .then((res) => (res.ok ? res.json() : null))
       .then((cart: { totalQuantity: number } | null) => {
-        if (!cancelled && cart) setCount(cart.totalQuantity);
+        if (!cancelled && !hasFreshValue.current && cart) {
+          setCountState(cart.totalQuantity);
+        }
       })
       .catch(() => undefined);
     return () => {
@@ -33,11 +47,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return (
-    <CartContext.Provider value={{ count, setCount }}>
-      {children}
-    </CartContext.Provider>
-  );
+  const value = useMemo(() => ({ count, setCount }), [count, setCount]);
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
 export function useCart(): CartContextValue {
