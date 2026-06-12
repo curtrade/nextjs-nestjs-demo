@@ -6,6 +6,8 @@ import {
   ReviewsList,
   ReviewsSkeleton,
 } from '@/components/reviews/reviews-list';
+import { ReviewForm } from '@/components/reviews/review-form';
+import { getCurrentUser } from '@/lib/auth/session';
 import { ApiError } from '@/lib/api/client';
 import { getProduct, getProducts } from '@/lib/api/products';
 import type { ProductDetail } from '@/lib/api/types';
@@ -37,6 +39,9 @@ export default async function ProductPage({
     if (e instanceof ApiError && e.status === 404) notFound();
     throw e;
   }
+
+  // Нужен только для выбора «форма отзыва или ссылка на вход».
+  const user = await getCurrentUser();
 
   return (
     <article className="py-4">
@@ -99,6 +104,23 @@ export default async function ProductPage({
 
       <section className="mt-14">
         <h2 className="mb-6 text-2xl font-bold tracking-tight">Отзывы</h2>
+
+        <div className="mb-8">
+          {user ? (
+            <ReviewForm slug={slug} />
+          ) : (
+            <p className="rounded-2xl border border-dashed border-zinc-300 p-5 text-sm text-zinc-500">
+              <Link
+                href={`/login?from=/products/${slug}`}
+                className="font-medium text-teal-700 hover:underline"
+              >
+                Войдите
+              </Link>
+              , чтобы оставить отзыв.
+            </p>
+          )}
+        </div>
+
         {/* API отдаёт отзывы с задержкой ~800 мс. Suspense позволяет
             отправить страницу сразу, а отзывы достримить позже. */}
         <Suspense fallback={<ReviewsSkeleton />}>

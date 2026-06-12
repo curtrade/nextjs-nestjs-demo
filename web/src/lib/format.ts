@@ -7,3 +7,17 @@ export function formatPrice(kopecks: number): string {
     maximumFractionDigits: 0,
   }).format(kopecks / 100);
 }
+
+export function formatDate(iso: string): string {
+  return new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' }).format(
+    new Date(iso),
+  );
+}
+
+const ORDER_STATUS_LABELS: Record<string, string> = {
+  pending: 'В обработке',
+};
+
+export function formatOrderStatus(status: string): string {
+  return ORDER_STATUS_LABELS[status] ?? status;
+}

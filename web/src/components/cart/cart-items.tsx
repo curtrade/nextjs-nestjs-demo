@@ -6,6 +6,7 @@ import { useOptimistic, useState, useTransition } from 'react';
 import { removeCartItem, updateCartItem } from '@/lib/actions/cart';
 import type { Cart, CartItem } from '@/lib/api/types';
 import { useCart } from '@/lib/cart-context';
+import { CheckoutButton } from '@/components/cart/checkout-button';
 import { Price } from '@/components/product/price';
 
 type OptimisticAction =
@@ -195,15 +196,7 @@ export function CartItems({ initialCart }: { initialCart: Cart }) {
           <span>К оплате</span>
           <Price kopecks={totalPrice} />
         </div>
-        {/* Оформление заказа появится в главе 10 */}
-        <button
-          type="button"
-          disabled
-          title="Оформление появится в главе 10"
-          className="mt-6 w-full cursor-not-allowed rounded-full bg-zinc-300 py-3 font-medium text-white"
-        >
-          Оформить заказ
-        </button>
+        <CheckoutButton />
         {error && (
           <p role="alert" className="mt-3 text-sm font-medium text-red-600">
             {error}

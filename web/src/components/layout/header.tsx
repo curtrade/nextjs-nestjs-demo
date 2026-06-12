@@ -1,7 +1,13 @@
 import Link from 'next/link';
+import { logout } from '@/lib/actions/auth';
+import { getCurrentUser } from '@/lib/auth/session';
 import { CartBadge } from './cart-badge';
 
-export function Header() {
+// Header читает cookies (через getCurrentUser) и живёт в корневом layout —
+// поэтому ВСЁ приложение рендерится динамически. Осознанная цена, см. главу 10.
+export async function Header() {
+  const user = await getCurrentUser();
+
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4">
@@ -22,9 +28,31 @@ export function Header() {
             Корзина
             <CartBadge />
           </Link>
-          <Link href="/login" className="transition-colors hover:text-zinc-900">
-            Войти
-          </Link>
+          {user ? (
+            <>
+              <Link
+                href="/account/orders"
+                className="transition-colors hover:text-zinc-900"
+              >
+                {user.name}
+              </Link>
+              <form action={logout}>
+                <button
+                  type="submit"
+                  className="cursor-pointer transition-colors hover:text-zinc-900"
+                >
+                  Выйти
+                </button>
+              </form>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className="transition-colors hover:text-zinc-900"
+            >
+              Войти
+            </Link>
+          )}
         </nav>
       </div>
     </header>

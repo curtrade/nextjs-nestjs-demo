@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatPrice } from './format';
+import { formatDate, formatOrderStatus, formatPrice } from './format';
 
 // Intl вставляет неразрывные пробелы (U+00A0, U+202F) —
 // нормализуем их в обычные, чтобы тест не зависел от версии ICU.
@@ -23,5 +23,24 @@ describe('formatPrice', () => {
 
   it('форматирует ноль', () => {
     expect(normalize(formatPrice(0))).toContain('0');
+  });
+});
+
+describe('formatDate', () => {
+  it('превращает ISO-строку в русскую дату', () => {
+    const result = normalize(formatDate('2026-06-12T10:00:00.000Z'));
+    expect(result).toContain('12');
+    expect(result).toContain('июня');
+    expect(result).toContain('2026');
+  });
+});
+
+describe('formatOrderStatus', () => {
+  it('переводит известный статус', () => {
+    expect(formatOrderStatus('pending')).toBe('В обработке');
+  });
+
+  it('неизвестный статус отдаёт как есть', () => {
+    expect(formatOrderStatus('shipped')).toBe('shipped');
   });
 });
